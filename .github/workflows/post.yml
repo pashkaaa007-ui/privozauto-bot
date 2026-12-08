@@ -1,0 +1,46 @@
+
+name: PrivozAuto Telegram Posts
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 5 * * *'
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Morning post
+        if: github.event.schedule == '0 0 * * *'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHANNEL_ID: '@PrivozAuto27'
+          POST_SLOT: morning
+        run: python bot.py
+
+      - name: Afternoon post
+        if: github.event.schedule == '0 5 * * *'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHANNEL_ID: '@PrivozAuto27'
+          POST_SLOT: afternoon
+        run: python bot.py
+
+      - name: Evening post
+        if: github.event.schedule == '0 9 * * *'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHANNEL_ID: '@PrivozAuto27'
+          POST_SLOT: evening
+        run: python bot.py
