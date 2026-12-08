@@ -1,0 +1,70 @@
+
+import os
+import json
+import urllib.request
+import urllib.parse
+from datetime import datetime
+
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+CHANNEL_ID = os.environ.get("CHANNEL_ID", "@PrivozAuto27")
+POST_SLOT = os.environ.get("POST_SLOT", "morning")
+
+day = datetime.utcnow().timetuple().tm_yday
+
+cars = [
+    "Toyota Corolla",
+    "Honda Vezel",
+    "Toyota RAV4",
+    "Li Auto L7",
+    "TANK 300",
+    "Toyota Corolla Touring",
+    "Honda Stepwgn",
+]
+
+car = cars[day % len(cars)]
+
+posts = {
+    "morning": (
+        f"🚘 <b>Автомобиль дня — {car}</b>\n\n"
+        "Рассматриваете покупку автомобиля из-за рубежа? "
+        "Поможем подобрать подходящий вариант и организовать доставку.\n\n"
+        "🇯🇵 Япония • 🇨🇳 Китай • 🇰🇷 Корея\n"
+        "📩 Для расчёта стоимости напишите нам: @PrivozAuto27"
+    ),
+    "afternoon": (
+        f"🔎 <b>На что обратить внимание при выборе {car}?</b>\n\n"
+        "Важно заранее проверить комплектацию, историю автомобиля, "
+        "состояние кузова и итоговую стоимость доставки и оформления.\n\n"
+        "Подберём варианты под ваши пожелания.\n"
+        "📞 +7 924 111-11-24"
+    ),
+    "evening": (
+        "🚗 <b>Хотите привезти автомобиль?</b>\n\n"
+        "Организуем подбор и доставку автомобилей из Японии, Китая и Кореи.\n\n"
+        "Расскажите, какой автомобиль ищете, и мы поможем разобраться с вариантами.\n\n"
+        "📞 +7 924 111-11-24\n"
+        "📢 Наш канал: https://t.me/PrivozAuto27"
+    ),
+}
+
+if POST_SLOT not in posts:
+    raise ValueError("POST_SLOT должен быть morning, afternoon или evening")
+
+payload = urllib.parse.urlencode({
+    "chat_id": CHANNEL_ID,
+    "text": posts[POST_SLOT],
+    "parse_mode": "HTML",
+}).encode()
+
+request = urllib.request.Request(
+    f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+    data=payload,
+)
+
+with urllib.request.urlopen(request, timeout=30) as response:
+    result = json.loads(response.read().decode())
+
+if not result.get("ok"):
+    raise RuntimeError(f"Telegram API error: {result}")
+
+print("Пост успешно отправлен!")
