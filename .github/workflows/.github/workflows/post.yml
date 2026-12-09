@@ -27,7 +27,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHANNEL_ID: '@PrivozAuto27'
           POST_SLOT: morning
-        run: python bot.py
+        run: python "$GITHUB_WORKSPACE/bot.py"
 
       - name: Afternoon post
         if: github.event.schedule == '0 5 * * *'
@@ -35,7 +35,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHANNEL_ID: '@PrivozAuto27'
           POST_SLOT: afternoon
-        run: python bot.py
+        run: python "$GITHUB_WORKSPACE/bot.py"
 
       - name: Evening post
         if: github.event.schedule == '0 9 * * *'
@@ -43,5 +43,5 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHANNEL_ID: '@PrivozAuto27'
           POST_SLOT: evening
-        run: python bot.py
+        run: python "$GITHUB_WORKSPACE/bot.py"
 
